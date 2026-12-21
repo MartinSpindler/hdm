@@ -60,3 +60,32 @@ test_that("rlassoEffect - Input check control",{
 })
 
 
+
+test_that("rlassoEffect - partialling out uses heteroscedasticity-robust standard errors", {
+  set.seed(3)
+  n <- 200
+  Xh <- matrix(rnorm(n * 20), n, 20)
+  v <- rnorm(n)
+  d <- Xh[, 1] + v
+  yh <- 0.5 * d + Xh[, 2] + rnorm(n) * abs(v)
+  po <- rlassoEffect(Xh, yh, d, method = "partialling out")
+  dr <- as.vector(po$residuals$v)
+  e <- as.vector(po$residuals$epsilon)
+  dc <- dr - mean(dr)
+  expect_equal(unname(po$se), sqrt(sum(dc^2 * e^2) / sum(dc^2)^2))
+})
+
+test_that("rlassoIVselectX - standard errors are heteroscedasticity robust", {
+  set.seed(4)
+  n <- 200
+  Xh <- matrix(rnorm(n * 20), n, 20)
+  z <- Xh[, 1] + rnorm(n)
+  d <- z + Xh[, 2] + rnorm(n)
+  yh <- 0.5 * d + Xh[, 3] + rnorm(n) * abs(z)
+  fit <- rlassoIVselectX(x = Xh, d = d, y = yh, z = z)
+  Yr <- yh - predict(rlasso(yh ~ Xh))
+  Dr <- d - predict(rlasso(d ~ Xh))
+  Zr <- z - predict(rlasso(z ~ Xh))
+  ref <- tsls(y = Yr, d = Dr, x = NULL, z = Zr, intercept = FALSE, homoscedastic = FALSE)
+  expect_equal(unname(fit$se), unname(ref$se))
+})

@@ -260,7 +260,9 @@ rlassoEffect <- function(x, y, d, method = "double selection", I3 = NULL,
     dr <- reg2$residuals
     reg3 <- lm(yr ~ dr)
     alpha <- coef(reg3)[2]
-    var <- vcov(reg3)[2, 2]
+    # heteroscedasticity-robust variance, as for double selection above
+    dc <- as.vector(dr) - mean(dr)
+    var <- sum(dc^2 * reg3$residuals^2) / sum(dc^2)^2
     se <- sqrt(var)
     tval <- alpha/sqrt(var)
     pval <- 2 * pnorm(-abs(tval))
