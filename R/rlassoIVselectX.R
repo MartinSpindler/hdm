@@ -70,7 +70,7 @@ rlassoIVselectX.default <- function(x,d,y,z, post=TRUE, ...) {
   Zr[,i] <- z[,i] - predict(lasso.z.x)
   selection.matrix[, i + 2] <- lasso.z.x$index
   }
-  result <- tsls(y = Yr,d = Dr,x=NULL, z = Zr, intercept=FALSE)
+  result <- tsls(y = Yr,d = Dr,x=NULL, z = Zr, intercept=FALSE, homoscedastic=FALSE)
   coef <- as.vector(result$coefficient)
   se <- diag(sqrt(result$vcov))
   vcov <- result$vcov
